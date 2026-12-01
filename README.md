@@ -7,8 +7,7 @@
 A Home Assistant dashboard card that places other Lovelace cards in a fixed,
 horizontally scrollable dock at the bottom of the screen.
 
-**Status:** Beta release candidate (`0.1.0-beta.1`). A public release with its
-JavaScript asset must be published before installing through a release link.
+**Version:** `0.1.0`. Install from the matching GitHub release assets.
 See the [validation scope](docs/validation.md) and current limitations below.
 
 - **Author and maintainer:** [Norman Bauer](https://github.com/norman-bauer)
@@ -71,7 +70,7 @@ modified copy of Bubble Card.
   [GitHub release](https://github.com/peacodecom/ha-card-dock/releases), not from
   the source directory. The release also provides a license and SHA-256 checksums.
 2. Place it in Home Assistant's `config/www/` directory.
-3. Register `/local/ha-card-dock.js?v=0.1.0-beta.1` as a **JavaScript module**
+3. Register `/local/ha-card-dock.js?v=0.1.0` as a **JavaScript module**
   dashboard resource. Change the version query after updates.
 4. Fully reload the frontend.
 

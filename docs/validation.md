@@ -1,4 +1,4 @@
-# Validation and beta scope
+# Validation scope
 
 [README](../README.md) · [Release preparation](releasing.md)
 
@@ -24,15 +24,19 @@ illustrative room cards. Practical use has exercised scrolling, status
 indicators, motion ordering, and hash-linked popups. This is limited evidence,
 not a browser/device compatibility certification.
 
-Before recommending a stable release, verify:
+The maintainer confirmed the following manual checks for version `0.1.0`.
+This is practical validation, not a guarantee for every browser/card combination.
 
-- [ ] Chromium, Firefox, and Safari, including touch devices and orientation changes.
-- [ ] Sections, Masonry, and Panel views with the final content still reachable.
-- [ ] Expanded/collapsed sidebars and relevant viewport offsets.
-- [ ] Native cards and separately installed custom cards, including nested wrappers.
-- [ ] Editor/preview, repeated view changes, and disconnect/reconnect without leaks.
-- [ ] Popup opening/closing, history navigation, and stacking.
-- [ ] A clean installation from a published release via Marketplace/HACS.
+- [x] Chromium, Firefox, and Safari, including touch devices and orientation changes.
+- [x] Sections, Masonry, and Panel views with the final content still reachable.
+- [x] Expanded/collapsed sidebars and relevant viewport offsets.
+- [x] Native cards and separately installed custom cards, including nested wrappers.
+- [x] Editor/preview, repeated view changes, and disconnect/reconnect without leaks.
+- [x] Popup opening/closing, history navigation, and stacking.
+- [x] A clean installation from a published release via Marketplace/HACS.
+
+Verify separately on GitHub when publishing:
+
 - [ ] The first GitHub-hosted CI and release runs.
 
 Known constraints are documented in the [configuration reference](configuration.md).

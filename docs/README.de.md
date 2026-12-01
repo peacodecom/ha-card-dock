@@ -7,9 +7,8 @@
 Eine Dashboard-Card für Home Assistant, die andere Lovelace-Cards in einer
 fixierten, horizontal verschiebbaren Leiste am unteren Bildschirmrand anzeigt.
 
-**Status:** Beta-Release-Kandidat (`0.1.0-beta.1`). Für die Installation per
-Release-Link muss zuerst ein öffentliches Release mit JavaScript-Datei
-veröffentlicht sein. Siehe [Prüfumfang](validation.md) und Einschränkungen unten.
+**Version:** `0.1.0`. Installation aus den Dateien des passenden GitHub-Releases.
+Siehe [Prüfumfang](validation.md) und Einschränkungen unten.
 
 - **Autor und Maintainer:** [Norman Bauer](https://github.com/norman-bauer)
 - **Publisher:** [peacode](https://peacode.com), eine eingetragene Marke
@@ -74,7 +73,7 @@ eigenständig und keine angepasste Kopie von Bubble Card.
   herunterladen, nicht aus dem Quellcodeverzeichnis. Lizenz und
   SHA-256-Prüfsummen liegen ebenfalls im Release.
 2. Die Datei im Home-Assistant-Verzeichnis `config/www/` ablegen.
-3. `/local/ha-card-dock.js?v=0.1.0-beta.1` als Dashboard-Ressource vom Typ
+3. `/local/ha-card-dock.js?v=0.1.0` als Dashboard-Ressource vom Typ
   **JavaScript-Modul** registrieren. Nach Updates die Versionsabfrage ändern.
 4. Das Frontend vollständig neu laden.
 

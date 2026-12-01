@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0
+
+First non-prerelease version of HA Card Dock.
+
+- Promote the existing dock implementation to version `0.1.0`.
+- Update installation examples and release metadata for the initial release.
+
+The maintainer confirmed manual browser, dashboard, card, and Marketplace/HACS
+installation checks; see [validation](docs/validation.md). The documented layout
+and keyboard-order constraints still apply.
+
 ## 0.1.0-beta.1
 
 Initial public beta candidate.

@@ -1,4 +1,4 @@
-/*! HA Card Dock v0.1.0-beta.1 | Published by peacode (https://peacode.com)
+/*! HA Card Dock v0.1.0 | Published by peacode (https://peacode.com)
 MIT License
 
 Copyright (c) 2026 Norman Bauer
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
   // src/ha-card-dock.js
-  var VERSION = true ? "0.1.0-beta.1" : "development";
+  var VERSION = true ? "0.1.0" : "development";
   var TRACK_PADDING = 4;
   var CSS = `
   :host { display: block; position: relative; }
