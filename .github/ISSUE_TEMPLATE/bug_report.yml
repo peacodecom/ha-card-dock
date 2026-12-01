@@ -1,0 +1,20 @@
+name: Bug report
+description: Report a reproducible problem with HA Card Dock.
+body:
+  - type: markdown
+    attributes:
+      value: Use illustrative entity IDs and remove credentials, private URLs and personal details.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and layout
+      description: Card version, Home Assistant version, browser, viewport size and dashboard view type.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and minimal configuration
+      description: Include expected and actual behavior and a minimal anonymized YAML example.
+    validations:
+      required: true

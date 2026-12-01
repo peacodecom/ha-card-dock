@@ -1,0 +1,72 @@
+name: Release
+on:
+  push:
+    tags: ["v[0-9]*"]
+  release:
+    types: [published]
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      - run: npm audit --audit-level=low
+      - name: Verify committed distribution
+        run: |
+          git diff --exit-code -- dist
+          test -z "$(git ls-files --others --exclude-standard -- dist)"
+      - name: Create release for a pushed tag
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            args=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then args+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --verify-tag \
+              --title "HA Card Dock $RELEASE_TAG" \
+              --notes-file "docs/releases/$RELEASE_TAG.md" "${args[@]}"
+          fi
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          existing_dir="$(mktemp -d)"
+          trap 'rm -rf "$existing_dir"' EXIT
+          existing_assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          for asset in ha-card-dock.js LICENSE SHA256SUMS.txt; do
+            if grep -Fxq "$asset" <<< "$existing_assets"; then
+              gh release download "$RELEASE_TAG" --pattern "$asset" --dir "$existing_dir"
+              if ! cmp -s "dist/$asset" "$existing_dir/$asset"; then
+                echo "::error::Existing release asset differs: $asset. Publish a new version instead."
+                exit 1
+              fi
+            fi
+          done
+          for asset in ha-card-dock.js LICENSE SHA256SUMS.txt; do
+            if ! grep -Fxq "$asset" <<< "$existing_assets"; then
+              gh release upload "$RELEASE_TAG" "dist/$asset"
+            fi
+          done

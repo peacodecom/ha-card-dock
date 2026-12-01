@@ -1,0 +1,29 @@
+{
+  "name": "ha-card-dock",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "type": "module",
+  "description": "A horizontally scrollable Home Assistant dock for arbitrary Lovelace cards",
+  "license": "MIT",
+  "author": "Norman Bauer (https://github.com/norman-bauer)",
+  "homepage": "https://github.com/peacodecom/ha-card-dock",
+  "repository": { "type": "git", "url": "https://github.com/peacodecom/ha-card-dock.git" },
+  "bugs": { "url": "https://github.com/peacodecom/ha-card-dock/issues" },
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint .",
+    "build": "node scripts/build.mjs",
+    "check": "npm run lint && npm test && npm run build && node scripts/verify-package.mjs",
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "dev": "node scripts/build.mjs --watch"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "happy-dom": "21.0.4",
+    "yaml": "2.9.1"
+  }
+}

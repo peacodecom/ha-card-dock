@@ -1,0 +1,32 @@
+# Illustrative entities and navigation targets: replace with your own.
+# Install Bubble Card separately and provide the referenced popup yourself.
+type: custom:ha-card-dock
+auto_order: true
+card_width: 220
+scale: 0.75
+background: "#1c2230"
+background_opacity: 0.65
+cards:
+  - id: living-room
+    entity: light.living_room
+    pir_sensor: binary_sensor.living_room_motion
+    card:
+      type: button
+      name: Living room
+      entity: light.living_room
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/living-room
+  - id: weather
+    width: 260
+    card:
+      type: custom:bubble-card
+      card_type: button
+      button_type: name
+      card_layout: large-2-rows
+      name: Weather
+      icon: mdi:weather-partly-cloudy
+      button_action:
+        tap_action:
+          action: navigate
+          navigation_path: "#weather-popup"
