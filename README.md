@@ -135,3 +135,9 @@ entry settings, sorting behavior, and appearance overrides. A standalone
 - Third-party card compatibility, popup stacking, and mobile safe-area behavior
   are not yet comprehensively verified.
 - Configuration is YAML-only; there is no visual configuration editor yet.
+
+## AI-assisted development
+
+Generative AI tools assisted with parts of the design, implementation, tests,
+and documentation. The maintainer remains responsible for review, testing, and
+releases.

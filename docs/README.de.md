@@ -142,3 +142,9 @@ eigenständiges [YAML-Beispiel](examples/mixed-cards.yaml) steht ebenfalls berei
   nicht umfassend verifiziert.
 - Die Konfiguration erfolgt ausschließlich per YAML; ein visueller Editor
   ist noch nicht vorhanden.
+
+## KI-Unterstützung
+
+Bei Entwurf, Implementierung, Tests und Dokumentation kamen teilweise
+generative KI-Werkzeuge zum Einsatz. Der Maintainer bleibt für Prüfung, Tests
+und Veröffentlichungen verantwortlich.
