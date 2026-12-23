@@ -47,7 +47,8 @@ und Zeitangaben dürfen nicht negativ sein; Card-Breiten betragen mindestens `48
 | Option | Standard | Beschreibung |
 | --- | --- | --- |
 | `cards` | Erforderlich | Nichtleere Liste von Einträgen. |
-| `auto_order` | `false` | Nach der letzten beobachteten PIR-Aktivierung sortieren. |
+| `auto_order` | `false` | Nach der letzten Zustandsänderung des PIR-Sensors sortieren. |
+| `active_indicator` | `border` | Anzeige aktiver Einträge: goldene Unterkante (`border`) oder `--ha-card-dock-active-icon-color` für die eingebettete Card bereitstellen (`icon`). |
 | `highlight_current` | `true` | Einträge hervorheben, deren Navigationsziel zur aktuellen URL passt. |
 | `card_width` | `220` | Standardbreite eines Eintrags; mindestens `48`. |
 | `scale` | `1` | Positiver Skalierungsfaktor für das gesamte Dock samt Inhalt; `0.75` entspricht 75 %. |
@@ -67,6 +68,30 @@ und Zeitangaben dürfen nicht negativ sein; Card-Breiten betragen mindestens `48
 | `sort_delay` | `800` | Mindestverzögerung vor einer anstehenden Sortierung. |
 | `interaction_pause` | `3000` | Sortierung nach Bedienung oder Scrollen pausieren. |
 
+### Aktiv-Anzeige
+
+`border` ist der Standard und zeigt die goldene Unterkante. Mit `icon` stellt
+das Dock der eingebetteten Card die aktive Farbe als
+`--ha-card-dock-active-icon-color` bereit. Die Kind-Card muss diese Variable
+verwenden; das Dock kann Icons in beliebigen Card-Shadow-Roots nicht selbst
+umfärben. Eine `custom:button-card` kann sie zum Beispiel so nutzen:
+
+```yaml
+type: custom:ha-card-dock
+active_indicator: icon
+cards:
+  - entity: light.wohnzimmer
+    card:
+      type: custom:button-card
+      entity: light.wohnzimmer
+      icon: mdi:lightbulb
+      styles:
+        icon:
+          - color: var(--ha-card-dock-active-icon-color, var(--primary-text-color))
+```
+
+Mit `active_indicator: border` wechselst du zurück zur goldenen Unterkante.
+
 ## Optionen eines Eintrags
 
 | Option | Standard | Beschreibung |
@@ -75,7 +100,7 @@ und Zeitangaben dürfen nicht negativ sein; Card-Breiten betragen mindestens `48
 | `id` | Eintragsindex | Eindeutiger, nichtleerer String zur Identifikation. |
 | `width` | `card_width` | Breite des Eintrags; mindestens `48`. |
 | `border_radius` | Dock-Einstellung | Radius des Statusrahmens je Eintrag überschreiben (`auto` oder nichtnegative Pixelzahl). |
-| `entity` | Keine | Entität, deren Zustand `on` die goldene untere Rahmenlinie aktiviert. |
+| `entity` | Keine | Entität, deren Zustand `on` die gewählte Aktiv-Anzeige aktiviert. |
 | `pir_sensor` | Keiner | Bewegungsmelder für die automatische Sortierung. |
 | `navigation_path` | Aus Card erkannt | Navigationsziel nur für die Markierung der aktuellen Position; hilfreich bei Wrapper-Cards. |
 
@@ -113,11 +138,11 @@ sofortige Aktualisierung zusätzlich ein Navigationsereignis auslösen.
 ## Automatische Sortierung
 
 `auto_order` aktivieren und `pir_sensor` an den zu sortierenden Einträgen
-angeben. Aktivität wird beim beobachteten Wechsel auf `on` anhand des
-Zeitstempels `last_changed` erfasst. Ein Wechsel zurück auf `off` verschiebt
-den Eintrag nicht nach vorn. Beim Start liefern aktuell aktive Sensoren einen
-anfänglichen Zeitstempel; frühere Aktivitäten inaktiver Sensoren werden nicht
-aus der Historie rekonstruiert.
+angeben. Gültige Zustände `on` und `off` werden anhand ihres Zeitstempels
+`last_changed` sortiert. Beim Start liefert jeder gültige Sensor seinen
+aktuellen Zeitstempel als Ausgangswert; frühere Aktivitäten werden nicht aus
+der Historie geladen. `unknown` und `unavailable` aktualisieren die Sortierung
+nicht.
 
 Solange ein Zeiger gedrückt bleibt oder ein eingebettetes Bedienelement den
 Fokus hält, wird nicht umsortiert. Nach Bedienung oder Scrollen gilt die

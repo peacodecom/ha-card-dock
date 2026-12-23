@@ -45,6 +45,7 @@ test('normalizes defaults and supports arbitrary card types and more than 13 ent
   assert.equal(result.bottom_mobile, 8);
   assert.equal(result.safe_area_bottom, true);
   assert.equal(result.highlight_current, true);
+  assert.equal(result.active_indicator, 'border');
   assert.equal(result.cards[0].border_radius, 'auto');
   assert.notEqual(result.cards[0].card, input.cards[0].card);
   assert.equal(normalizeConfig({ cards: Array.from({ length: 20 }, () => ({ card: { type: 'tile' } })) }).cards.length, 20);
@@ -56,6 +57,7 @@ test('rejects invalid configs', () => {
     ...[0, -1, NaN, Infinity, '75%'].map((scale) => config({ scale })),
     ...[-1, 1.1, NaN, '0.5'].map((background_opacity) => config({ background_opacity })),
     config({ background: '' }), config({ background: 123 }), config({ border_radius: -1 }),
+    config({ active_indicator: 'glow' }),
     ...['gradient', '', false, 1].map((background_mode) => config({ background_mode })),
     ...[-1, NaN, '140px'].map((background_height) => config({ background_height })),
     config({ bottom_mobile: -1 }), config({ safe_area_bottom: 'false' }), config({ highlight_current: 'true' }),
@@ -231,12 +233,16 @@ test('reserves the already-scaled visual height, including in inline previews', 
   assert.equal(element._anchor.style.height, '48px');
   assert.equal(element._spacer, undefined);
 });
-test('PIR off timestamps do not promote rooms; on timestamps do', () => {
+test('PIR on and off states promote rooms by last_changed', () => {
   const on = state('on', 10);
-  const time = Date.parse(on.last_changed);
-  assert.equal(recordActivity(on, undefined, 0), time);
-  assert.equal(recordActivity(state('off', 20), on, time), time);
-  assert.equal(recordActivity(state('off', 50), undefined, 0), 0);
+  const onTime = Date.parse(on.last_changed);
+  const off = state('off', 20);
+  const offTime = Date.parse(off.last_changed);
+  assert.equal(recordActivity(on, undefined, 0), onTime);
+  assert.equal(recordActivity(off, on, onTime), offTime);
+  assert.equal(recordActivity(state('off', 50), undefined, 0), Date.parse(state('off', 50).last_changed));
+  assert.equal(recordActivity(state('unavailable', 55), off, 0), 0);
+  assert.equal(recordActivity(off, off, offTime), offTime);
   assert.equal(recordActivity({ state: 'on', last_changed: 'invalid' }, undefined, 0), 0);
 });
 test('mobile bottom follows its own setting and optional safe area without changing desktop spacing', async () => {
@@ -361,7 +367,19 @@ test('creates children once, passes hass and independently marks active lights',
   element.hass = hass({ 'light.a': state('unavailable', 2) });
   assert.equal(element._entries[0].wrapper.classList.contains('active'), false);
 });
-test('sorts by latest ON without replacing child cards and keeps config ties stable', async () => {
+test('icon active indicator exposes gold to child cards instead of drawing a border', async () => {
+  const element = await dock({ active_indicator: 'icon' });
+  element.hass = hass({ 'light.a': state('on', 1) });
+  const entry = element._entries[0].wrapper;
+  const css = element._portal.shadowRoot.querySelector('style').textContent;
+  assert.equal(entry.classList.contains('icon-indicator'), true);
+  assert.equal(entry.classList.contains('active'), true);
+  assert.match(css, /\.entry\.icon-indicator\.active\s*\{[^}]*--ha-card-dock-active-icon-color: var\(--ha-card-dock-active-color/);
+  assert.match(css, /--ha-card-dock-active-icon-opacity: 0\.72/);
+  assert.match(css, /--ha-card-dock-active-icon-filter: drop-shadow\(0 0 6px var\(--ha-card-dock-active-icon-color\)\)/);
+  assert.match(css, /\.entry\.icon-indicator\.active::before\s*\{\s*display: none/);
+});
+test('sorts by latest PIR state change without replacing child cards', async () => {
   const element = await dock({ auto_order: true, sort_delay: 0 });
   const children = element._entries.map((entry) => entry.card);
   element.hass = hass({ 'binary_sensor.a': state('on', 10), 'binary_sensor.b': state('on', 20) });
@@ -370,7 +388,9 @@ test('sorts by latest ON without replacing child cards and keeps config ties sta
   assert.equal(element._entries[0].wrapper.style.order, '1');
   assert.deepEqual(element._entries.map((entry) => entry.card), children);
   element.hass = hass({ 'binary_sensor.a': state('off', 50), 'binary_sensor.b': state('off', 40) });
-  assert.equal(element._entries[1].wrapper.style.order, '0');
+  await new Promise((resolve) => setTimeout(resolve, 70));
+  assert.equal(element._entries[0].wrapper.style.order, '0');
+  assert.equal(element._entries[1].wrapper.style.order, '1');
 });
 test('defers sorting during pointer interaction and resumes afterwards', async () => {
   const element = await dock({ auto_order: true, sort_delay: 0, interaction_pause: 0 });

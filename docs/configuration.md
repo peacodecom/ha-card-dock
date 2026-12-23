@@ -47,7 +47,8 @@ and durations must be nonnegative; card widths must be at least `48`.
 | Option | Default | Description |
 | --- | --- | --- |
 | `cards` | Required | Nonempty list of entries. |
-| `auto_order` | `false` | Sort entries by the latest observed PIR activation. |
+| `auto_order` | `false` | Sort entries by the latest PIR sensor state change. |
+| `active_indicator` | `border` | Display for active entries: gold bottom border (`border`) or provide `--ha-card-dock-active-icon-color` to the embedded card (`icon`). |
 | `highlight_current` | `true` | Highlight entries whose navigation target matches the current URL. |
 | `card_width` | `220` | Default entry width; minimum `48`. |
 | `scale` | `1` | Positive scale factor for the whole dock and its contents; `0.75` means 75%. |
@@ -67,6 +68,30 @@ and durations must be nonnegative; card widths must be at least `48`.
 | `sort_delay` | `800` | Minimum delay before applying a pending sort. |
 | `interaction_pause` | `3000` | Pause sorting after interaction or scrolling. |
 
+### Active indicator
+
+`border` is the default and keeps the gold lower border. Choose `icon` to
+provide the active color to the embedded card as
+`--ha-card-dock-active-icon-color`. The child card must use that variable; the
+dock cannot style icons inside arbitrary card shadow roots by itself. For
+example, `custom:button-card` can consume it like this:
+
+```yaml
+type: custom:ha-card-dock
+active_indicator: icon
+cards:
+  - entity: light.living_room
+    card:
+      type: custom:button-card
+      entity: light.living_room
+      icon: mdi:lightbulb
+      styles:
+        icon:
+          - color: var(--ha-card-dock-active-icon-color, var(--primary-text-color))
+```
+
+Set `active_indicator: border` to switch back to the gold lower border.
+
 ## Entry options
 
 | Option | Default | Description |
@@ -75,7 +100,7 @@ and durations must be nonnegative; card widths must be at least `48`.
 | `id` | Entry index | Unique, nonempty string identifying the entry. |
 | `width` | `card_width` | Entry width; minimum `48`. |
 | `border_radius` | Dock setting | Override the status outline radius for this entry (`auto` or a nonnegative pixel value). |
-| `entity` | None | Entity whose `on` state activates the gold bottom border. |
+| `entity` | None | Entity whose `on` state activates the selected active indicator. |
 | `pir_sensor` | None | Motion sensor used for automatic sorting. |
 | `navigation_path` | Detected from card | Navigation target used only for current-location highlighting; useful for wrapper cards. |
 
@@ -109,11 +134,10 @@ navigation event for immediate updates.
 
 ## Automatic sorting
 
-Enable `auto_order` and set `pir_sensor` on the entries to sort. Activity is
-recorded when a sensor is observed entering `on`, using its `last_changed`
-timestamp. Returning to `off` does not promote an entry. At startup, currently
-active sensors provide an initial timestamp; earlier activity from inactive
-sensors is not reconstructed from history.
+Enable `auto_order` and set `pir_sensor` on the entries to sort. Valid `on` and
+`off` states are ordered by their `last_changed` timestamp. At startup, each
+valid sensor's current timestamp seeds the order; earlier activity is not
+queried from history. `unknown` and `unavailable` states do not update ordering.
 
 Sorting is deferred while a pointer is held or an embedded control retains
 focus, and paused after interaction or scrolling. Equal activity timestamps

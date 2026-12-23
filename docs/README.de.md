@@ -7,7 +7,7 @@
 Eine Dashboard-Card für Home Assistant, die andere Lovelace-Cards in einer
 fixierten, horizontal verschiebbaren Leiste am unteren Bildschirmrand anzeigt.
 
-**Version:** `0.1.0`. Installation aus den Dateien des passenden GitHub-Releases.
+**Version:** `0.2.0`. Installation aus den Dateien des passenden GitHub-Releases.
 Siehe [Prüfumfang](validation.md) und Einschränkungen unten.
 
 - **Autor und Maintainer:** [Norman Bauer](https://github.com/norman-bauer)
@@ -73,7 +73,7 @@ eigenständig und keine angepasste Kopie von Bubble Card.
   herunterladen, nicht aus dem Quellcodeverzeichnis. Lizenz und
   SHA-256-Prüfsummen liegen ebenfalls im Release.
 2. Die Datei im Home-Assistant-Verzeichnis `config/www/` ablegen.
-3. `/local/ha-card-dock.js?v=0.1.0` als Dashboard-Ressource vom Typ
+3. `/local/ha-card-dock.js?v=0.2.0` als Dashboard-Ressource vom Typ
   **JavaScript-Modul** registrieren. Nach Updates die Versionsabfrage ändern.
 4. Das Frontend vollständig neu laden.
 
@@ -127,9 +127,8 @@ eigenständiges [YAML-Beispiel](examples/mixed-cards.yaml) steht ebenfalls berei
 ## Aktuelle Einschränkungen
 
 - Keine automatische Sidebar-Erkennung. Bei Bedarf `left_offset` verwenden.
-- Beim Start liefern nur aktuell aktive PIR-Sensoren einen anfänglichen
-  Aktivitätszeitpunkt. Frühere Aktivitäten inaktiver Sensoren werden nicht
-  aus der Historie geladen.
+- Die aktuellen `last_changed`-Zeitstempel gültiger PIR-Zustände bestimmen die
+  anfängliche Reihenfolge. Frühere Aktivitäten werden nicht aus der Historie geladen.
 - Die visuelle Sortierung erfolgt per CSS, um eingebettete Card-Instanzen zu
   erhalten. Die Tab-Reihenfolge bleibt in Konfigurationsreihenfolge;
   bei Bedarf `auto_order: false` verwenden.

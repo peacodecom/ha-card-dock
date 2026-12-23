@@ -95,6 +95,12 @@ const CSS = `
     border-radius: inherit;
     border-bottom: var(--ha-card-dock-status-width, 4px) solid var(--ha-card-dock-active-color, #f5bf42);
   }
+  .entry.icon-indicator.active {
+    --ha-card-dock-active-icon-color: var(--ha-card-dock-active-color, #f5bf42);
+    --ha-card-dock-active-icon-opacity: 0.72;
+    --ha-card-dock-active-icon-filter: drop-shadow(0 0 6px var(--ha-card-dock-active-icon-color));
+  }
+  .entry.icon-indicator.active::before { display: none; }
   .entry.current::after {
     content: '';
     position: absolute;
@@ -139,6 +145,10 @@ export function normalizeConfig(config) {
     if (config[key] !== undefined && typeof config[key] !== 'boolean') {
       throw new Error(`HA Card Dock: ${key} muss true oder false sein.`);
     }
+  }
+  const activeIndicator = config.active_indicator ?? 'border';
+  if (!['border', 'icon'].includes(activeIndicator)) {
+    throw new Error('HA Card Dock: active_indicator muss border oder icon sein.');
   }
   const alignment = config.alignment ?? 'center';
   if (!['left', 'center', 'right'].includes(alignment)) {
@@ -187,6 +197,7 @@ export function normalizeConfig(config) {
     reserve_space: config.reserve_space ?? true,
     safe_area_bottom: config.safe_area_bottom ?? true,
     highlight_current: config.highlight_current ?? true,
+    active_indicator: activeIndicator,
     alignment,
     background_mode: backgroundMode,
     background_height: nonnegative(config.background_height, 140, 'background_height'),
@@ -223,10 +234,10 @@ export function isNavigationActive(target, href) {
   }
 }
 
-// Only observed ON transitions count; OFF timestamps are not last-motion times.
+// Valid PIR states use their last_changed timestamp to seed and update ordering.
 export function recordActivity(state, previous, lastActivity) {
-  if (state?.state !== 'on') return lastActivity;
-  if (previous?.state === 'on' && previous.last_changed === state.last_changed) return lastActivity;
+  if (!['on', 'off'].includes(state?.state)) return lastActivity;
+  if (previous?.last_changed === state.last_changed) return lastActivity;
   const timestamp = Date.parse(state.last_changed);
   return Number.isFinite(timestamp) ? Math.max(lastActivity, timestamp) : lastActivity;
 }
@@ -298,6 +309,7 @@ export class HaCardDock extends HTMLElement {
     for (const entry of this._entries) {
       entry.wrapper = document.createElement('div');
       entry.wrapper.className = 'entry';
+      entry.wrapper.classList.toggle('icon-indicator', this._config.active_indicator === 'icon');
       entry.wrapper.dataset.id = entry.config.id;
       entry.wrapper.style.setProperty('--entry-width', `${entry.config.width}px`);
       if (entry.config.border_radius !== 'auto') {

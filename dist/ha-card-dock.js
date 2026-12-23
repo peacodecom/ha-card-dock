@@ -1,4 +1,4 @@
-/*! HA Card Dock v0.1.0 | Published by peacode (https://peacode.com)
+/*! HA Card Dock v0.2.0 | Published by peacode (https://peacode.com)
 MIT License
 
 Copyright (c) 2026 Norman Bauer
@@ -23,7 +23,7 @@ SOFTWARE.
 */
 (() => {
   // src/ha-card-dock.js
-  var VERSION = true ? "0.1.0" : "development";
+  var VERSION = true ? "0.2.0" : "development";
   var TRACK_PADDING = 4;
   var CSS = `
   :host { display: block; position: relative; }
@@ -118,6 +118,12 @@ SOFTWARE.
     border-radius: inherit;
     border-bottom: var(--ha-card-dock-status-width, 4px) solid var(--ha-card-dock-active-color, #f5bf42);
   }
+  .entry.icon-indicator.active {
+    --ha-card-dock-active-icon-color: var(--ha-card-dock-active-color, #f5bf42);
+    --ha-card-dock-active-icon-opacity: 0.72;
+    --ha-card-dock-active-icon-filter: drop-shadow(0 0 6px var(--ha-card-dock-active-icon-color));
+  }
+  .entry.icon-indicator.active::before { display: none; }
   .entry.current::after {
     content: '';
     position: absolute;
@@ -158,6 +164,10 @@ SOFTWARE.
       if (config[key] !== void 0 && typeof config[key] !== "boolean") {
         throw new Error(`HA Card Dock: ${key} muss true oder false sein.`);
       }
+    }
+    const activeIndicator = config.active_indicator ?? "border";
+    if (!["border", "icon"].includes(activeIndicator)) {
+      throw new Error("HA Card Dock: active_indicator muss border oder icon sein.");
     }
     const alignment = config.alignment ?? "center";
     if (!["left", "center", "right"].includes(alignment)) {
@@ -211,6 +221,7 @@ SOFTWARE.
       reserve_space: config.reserve_space ?? true,
       safe_area_bottom: config.safe_area_bottom ?? true,
       highlight_current: config.highlight_current ?? true,
+      active_indicator: activeIndicator,
       alignment,
       background_mode: backgroundMode,
       background_height: nonnegative(config.background_height, 140, "background_height"),
@@ -243,8 +254,8 @@ SOFTWARE.
     }
   }
   function recordActivity(state, previous, lastActivity) {
-    if (state?.state !== "on") return lastActivity;
-    if (previous?.state === "on" && previous.last_changed === state.last_changed) return lastActivity;
+    if (!["on", "off"].includes(state?.state)) return lastActivity;
+    if (previous?.last_changed === state.last_changed) return lastActivity;
     const timestamp = Date.parse(state.last_changed);
     return Number.isFinite(timestamp) ? Math.max(lastActivity, timestamp) : lastActivity;
   }
@@ -317,6 +328,7 @@ SOFTWARE.
       for (const entry of this._entries) {
         entry.wrapper = document.createElement("div");
         entry.wrapper.className = "entry";
+        entry.wrapper.classList.toggle("icon-indicator", this._config.active_indicator === "icon");
         entry.wrapper.dataset.id = entry.config.id;
         entry.wrapper.style.setProperty("--entry-width", `${entry.config.width}px`);
         if (entry.config.border_radius !== "auto") {

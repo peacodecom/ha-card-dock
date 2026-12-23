@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Add configurable active indicators: keep the gold border by default or expose
+	an active color for embedded card icons.
+- Sort PIR entries using `last_changed` for both `on` and `off` states; ignore
+	`unknown` and `unavailable` states.
+- Expand the English and German configuration references and examples.
+
 ## 0.1.0
 
 First non-prerelease version of HA Card Dock.
